@@ -1,0 +1,25 @@
+{
+  "default_route": "answer",
+  "rules": [
+    {
+      "id": "r",
+      "route": "review",
+      "conditions": [
+        {
+          "field": "uncertainty",
+          "op": "ge",
+          "value": 0.7
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "x",
+      "context": {
+        "uncertainty": 0.8
+      },
+      "observed_route": "answer"
+    }
+  ]
+}

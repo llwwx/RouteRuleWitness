@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "records": 2,
+    "mismatches": 0,
+    "rules": 1,
+    "shadowed_on_trace": 0
+  },
+  "details": {
+    "records": [
+      {
+        "id": "x",
+        "expected_route": "review",
+        "observed_route": "review",
+        "winning_rule": "r",
+        "matched_rules": [
+          "r"
+        ],
+        "pass": true
+      },
+      {
+        "id": "y",
+        "expected_route": "answer",
+        "observed_route": "answer",
+        "winning_rule": null,
+        "matched_rules": [],
+        "pass": true
+      }
+    ],
+    "rule_coverage": [
+      {
+        "id": "r",
+        "matched": 1,
+        "won": 1
+      }
+    ]
+  }
+}
