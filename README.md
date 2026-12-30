@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="RouteRuleWitness · Replay logged agent routing against explicit ordered decision rules." width="100%">
 
-**Replay logged agent routing against explicit ordered decision rules.**
+**Preview a routing rule reorder against historical requests.**
 
 <img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
@@ -11,6 +11,36 @@
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+
+The logged router sends uncertainty 0.8 to review. Promoting an unconditional fallback hides that rule and sends the same record to `answer`, even though the original replay matches every log entry.
+
+```bash
+python routerulewitness.py examples/priority.json --json
+```
+
+[Input](examples/priority.json) → [Full report](examples/priority.report.json) · `REVIEW` · exit `1`.
+
+Reported `summary`
+
+```json
+{
+  "records": 2,
+  "mismatches": 0,
+  "rules": 2,
+  "shadowed_on_trace": 0,
+  "winner_changes": 1,
+  "route_changes": 1,
+  "candidate_mismatches": 1
+}
+```
+
+## Which routing decisions would change?
+
+Set `candidate_order` to a permutation of every rule ID. Both passes use the same matches, so only priority changes. Empty conditions always match. With no matches both passes use `default_route`. Each row exposes `candidate_rule`, `candidate_route` and `route_changed`.
+
+The original `mismatches` compares the baseline with logged routes. `candidate_mismatches` compares the proposed order with the same logs. Baseline mismatches or any changed destination trigger review. A different winner with the same destination increments only `winner_changes`. This evidence is limited to the supplied records.
 
 ## Why RouteRuleWitness?
 

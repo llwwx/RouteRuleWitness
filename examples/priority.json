@@ -1,0 +1,41 @@
+{
+  "default_route": "answer",
+  "rules": [
+    {
+      "id": "r",
+      "route": "review",
+      "conditions": [
+        {
+          "field": "uncertainty",
+          "op": "ge",
+          "value": 0.7
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "route": "answer",
+      "conditions": []
+    }
+  ],
+  "records": [
+    {
+      "id": "x",
+      "context": {
+        "uncertainty": 0.8
+      },
+      "observed_route": "review"
+    },
+    {
+      "id": "y",
+      "context": {
+        "uncertainty": 0.2
+      },
+      "observed_route": "answer"
+    }
+  ],
+  "candidate_order": [
+    "fallback",
+    "r"
+  ]
+}

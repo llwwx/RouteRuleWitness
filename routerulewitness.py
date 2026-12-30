@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Replay logged agent routing against explicit ordered decision rules."""
 
 from __future__ import annotations
 
@@ -43,12 +43,30 @@ def _object(pairs):
     return result
 
 
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"number out of range: {value}")
+    return parsed
+
+
 def _constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
 
 PROJECT = "RouteRuleWitness"
 TAGLINE = "Replay logged agent routing against explicit ordered decision rules."
+
+
+def _priority(order, rule_ids):
+    if (
+        not isinstance(order, list)
+        or any(not isinstance(key, str) for key in order)
+        or len(order) != len(rule_ids)
+        or set(order) != rule_ids
+    ):
+        raise ValueError("candidate_order must be a permutation of all rule IDs")
+    return {key: i for i, key in enumerate(order)}
 
 
 def analyze(data, base_dir):
@@ -102,6 +120,10 @@ def analyze(data, base_dir):
                 raise ValueError("invalid condition")
         ids.add(k)
         rules.append((k, route, conds))
+    priority = _priority(data["candidate_order"], ids) if "candidate_order" in data else None
+    changed = 0
+    different_winner = 0
+    candidate_bad = 0
     reached = {k: 0 for k, _, _ in rules}
     matched = reached.copy()
     out = []
@@ -138,10 +160,20 @@ def analyze(data, base_dir):
                 "pass": route == obs,
             }
         )
+        if priority is not None:
+            winner, candidate = min(
+                hits, key=lambda item: priority[item[0]], default=(None, default)
+            )
+            changed += candidate != route
+            different_winner += winner != rid
+            candidate_bad += candidate != obs
+            out[-1].update(
+                candidate_rule=winner, candidate_route=candidate, route_changed=candidate != route
+            )
     if not out:
         raise ValueError("need records")
-    return report(
-        not bad,
+    result = report(
+        not bad and not changed,
         {
             "records": len(out),
             "mismatches": bad,
@@ -155,6 +187,13 @@ def analyze(data, base_dir):
             ],
         },
     )
+    if priority is not None:
+        result["summary"].update(
+            winner_changes=different_winner,
+            route_changes=changed,
+            candidate_mismatches=candidate_bad,
+        )
+    return result
 
 
 def main(argv=None):
@@ -168,12 +207,13 @@ def main(argv=None):
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,
             parse_constant=_constant,
+            parse_float=_finite_float,
         )
         if not isinstance(data, dict):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

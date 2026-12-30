@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "records": 2,
+    "mismatches": 0,
+    "rules": 2,
+    "shadowed_on_trace": 0,
+    "winner_changes": 1,
+    "route_changes": 1,
+    "candidate_mismatches": 1
+  },
+  "details": {
+    "records": [
+      {
+        "id": "x",
+        "expected_route": "review",
+        "observed_route": "review",
+        "winning_rule": "r",
+        "matched_rules": [
+          "r",
+          "fallback"
+        ],
+        "pass": true,
+        "candidate_rule": "fallback",
+        "candidate_route": "answer",
+        "route_changed": true
+      },
+      {
+        "id": "y",
+        "expected_route": "answer",
+        "observed_route": "answer",
+        "winning_rule": "fallback",
+        "matched_rules": [
+          "fallback"
+        ],
+        "pass": true,
+        "candidate_rule": "fallback",
+        "candidate_route": "answer",
+        "route_changed": false
+      }
+    ],
+    "rule_coverage": [
+      {
+        "id": "r",
+        "matched": 1,
+        "won": 1
+      },
+      {
+        "id": "fallback",
+        "matched": 2,
+        "won": 1
+      }
+    ]
+  }
+}

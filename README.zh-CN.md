@@ -2,7 +2,7 @@
 
 <img src="assets/banner.zh-CN.svg" alt="RouteRuleWitness · 有限规则条件、路由决定反例与规则覆盖" width="100%">
 
-**有限规则条件、路由决定反例与规则覆盖**
+**用历史请求预演路由规则重排的影响。**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,36 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+
+历史路由将不确定度 0.8 的请求交给复核。把无条件兜底规则提前后，同一记录会直接走 `answer`，尽管原顺序能复现全部日志。
+
+```bash
+python routerulewitness.py examples/priority.json --json
+```
+
+[输入](examples/priority.json) → [完整报告](examples/priority.report.json)，`REVIEW`，退出码 `1`。
+
+报告中的 `summary`
+
+```json
+{
+  "records": 2,
+  "mismatches": 0,
+  "rules": 2,
+  "shadowed_on_trace": 0,
+  "winner_changes": 1,
+  "route_changes": 1,
+  "candidate_mismatches": 1
+}
+```
+
+## 哪些路由决策会改变？
+
+将 `candidate_order` 设为全部规则 ID 的一个排列。两次回放复用同一组命中结果，只改变优先级。空条件恒命中，无规则命中时两次都走 `default_route`。每条记录增加 `candidate_rule`、`candidate_route` 和 `route_changed`。
+
+原有 `mismatches` 对比基线与日志，`candidate_mismatches` 对比新顺序与相同日志。基线与日志不符或目的地发生变化都会触发复核。若只更换了获胜规则，目的地未变，则仅增加 `winner_changes`。结论只适用于所给记录。
 
 ## 为什么用 RouteRuleWitness
 
