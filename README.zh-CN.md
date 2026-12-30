@@ -1,26 +1,29 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="RouteRuleWitness · 有限规则条件、路由决定反例与规则覆盖" width="100%">
-
-**用历史请求预演路由规则重排的影响。**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+<img src="assets/banner.zh-CN.svg" alt="RouteRuleWitness · 调换规则，谁会改道？" width="100%">
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/RouteRuleWitness/actions/workflows/ci.yml)
 
-[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
-
 </div>
 
-**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+**回放路由日志，试排新的规则顺序，定位因首条匹配规则变化而改道的记录。**
+
+[快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
+
+## 一分钟试跑
 
 历史路由将不确定度 0.8 的请求交给复核。把无条件兜底规则提前后，同一记录会直接走 `answer`，尽管原顺序能复现全部日志。
+
+在仓库根目录用 Python 3.11 或更高版本运行
 
 ```bash
 python routerulewitness.py examples/priority.json --json
 ```
 
 [输入](examples/priority.json) → [完整报告](examples/priority.report.json)，`REVIEW`，退出码 `1`。
+
+<details>
+<summary>查看 JSON 示例</summary>
 
 报告中的 `summary`
 
@@ -36,6 +39,12 @@ python routerulewitness.py examples/priority.json --json
 }
 ```
 
+</details>
+
+<img src="assets/concept.zh-CN.svg" alt="记录 x 的不确定性为 0.8，同时匹配两条规则。把 fallback 提到最前会将它从 review 改送至 answer。" width="100%">
+
+> 用同一段日志比较两种顺序。y 的路由保持不变，可作为对照。结果只适用于日志中出现的输入。
+
 ## 哪些路由决策会改变？
 
 将 `candidate_order` 设为全部规则 ID 的一个排列。两次回放复用同一组命中结果，只改变优先级。空条件恒命中，无规则命中时两次都走 `default_route`。每条记录增加 `candidate_rule`、`candidate_route` 和 `route_changed`。
@@ -48,7 +57,9 @@ python routerulewitness.py examples/priority.json --json
 - 字段缺失改变决策。
 - 实际回退路径记录有误。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · mismatches" width="100%">
+## 工作原理
+
+按顺序匹配扁平上下文，只有全部条件均满足的规则才算命中。首条命中规则决定路由，否则走默认路由。把回放结果与实际记录对照，区分从未命中的规则和命中却被更早规则遮挡的规则。
 
 ## 快速开始
 
@@ -66,11 +77,7 @@ routerulewitness examples/clean.json --json
 routerulewitness examples/flagged.json
 ```
 
-<img src="assets/demo.zh-CN.svg" alt="RouteRuleWitness 两组示例的终端输出及退出码 0 和 1" width="100%">
-
-## 工作原理
-
-按顺序匹配扁平上下文，只有全部条件均满足的规则才算命中。首条命中规则决定路由，否则走默认路由。把回放结果与实际记录对照，区分从未命中的规则和命中却被更早规则遮挡的规则。
+<img src="assets/demo.zh-CN.svg" alt="RouteRuleWitness 终端实录，clean.json 退出码 0，flagged.json 退出码 1" width="100%">
 
 ## 集成示例
 
@@ -153,6 +160,8 @@ routerulewitness [-h] [--version] [--json] input
 只回放提供的记录，不执行表达式，也无法推断全局可达性。字段缺失时所有比较都失败，`ne` 也不例外。`exists` 只检查字段是否存在。大小比较不接受布尔值。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，仅用标准库，版本 0.1.0，0BSD" width="490">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 

@@ -1,26 +1,29 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="RouteRuleWitness · Replay logged agent routing against explicit ordered decision rules." width="100%">
-
-**Preview a routing rule reorder against historical requests.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+<img src="assets/banner.svg" alt="RouteRuleWitness · Move a rule. See who changes route." width="100%">
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/RouteRuleWitness/actions/workflows/ci.yml)
 
-[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
-
 </div>
 
-**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+**Replay logged routing decisions and test a new rule order to find records diverted by the first matching rule.**
+
+[Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
+
+## One-minute demo
 
 The logged router sends uncertainty 0.8 to review. Promoting an unconditional fallback hides that rule and sends the same record to `answer`, even though the original replay matches every log entry.
+
+From the checkout with Python 3.11 or later
 
 ```bash
 python routerulewitness.py examples/priority.json --json
 ```
 
 [Input](examples/priority.json) → [Full report](examples/priority.report.json) · `REVIEW` · exit `1`.
+
+<details>
+<summary>Inspect the JSON example</summary>
 
 Reported `summary`
 
@@ -36,6 +39,12 @@ Reported `summary`
 }
 ```
 
+</details>
+
+<img src="assets/concept.svg" alt="With uncertainty 0.8, record x matches two rules. Moving fallback to the front sends it to answer instead of review." width="100%">
+
+> Compare both orders on the same trace. The unchanged route for y is a useful control, and neither result covers unobserved inputs.
+
 ## Which routing decisions would change?
 
 Set `candidate_order` to a permutation of every rule ID. Both passes use the same matches, so only priority changes. Empty conditions always match. With no matches both passes use `default_route`. Each row exposes `candidate_rule`, `candidate_route` and `route_changed`.
@@ -48,7 +57,9 @@ The original `mismatches` compares the baseline with logged routes. `candidate_m
 - A missing field changes a decision.
 - The fallback route is logged incorrectly.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · mismatches" width="100%">
+## How it works
+
+Interpret an intentionally limited rule table: every condition must match a flat scalar context, first rule wins or a default applies. Detect observed route mismatches and never-matched versus shadowed rules from actual traces.
 
 ## Quick start
 
@@ -66,11 +77,7 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 routerulewitness examples/flagged.json
 ```
 
-<img src="assets/demo.svg" alt="RouteRuleWitness terminal output for both fixtures, exit codes 0 and 1" width="100%">
-
-## How it works
-
-Interpret an intentionally limited rule table: every condition must match a flat scalar context, first rule wins or a default applies. Detect observed route mismatches and never-matched versus shadowed rules from actual traces.
+<img src="assets/demo.svg" alt="RouteRuleWitness terminal runs, clean.json exits 0 and flagged.json exits 1" width="100%">
 
 ## Integration
 
@@ -153,6 +160,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Replay tests supplied cases only, not global reachability or semantic intent. Missing fields fail comparisons (including ne); exists checks presence. Numeric comparisons exclude booleans.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, standard library, v0.1.0, 0BSD" width="490">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 
