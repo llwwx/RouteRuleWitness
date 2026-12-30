@@ -70,7 +70,7 @@ routerulewitness examples/flagged.json
 
 ## 工作原理
 
-rules 依次给出 id、route 和 conditions，未命中时选用 default_route。对 records 中的 context 回放并与 observed_route 比对。缺失字段需显式检查存在性。
+按顺序匹配扁平上下文，只有全部条件均满足的规则才算命中。首条命中规则决定路由，否则走默认路由。把回放结果与实际记录对照，区分从未命中的规则和命中却被更早规则遮挡的规则。
 
 ## 集成示例
 
@@ -113,7 +113,7 @@ routerulewitness examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`rules` 的每项包含 `id`、`route` 和 `conditions`。条件使用 `field` 和 `op`，操作符可选 `eq`、`ne`、`lt`、`le`、`gt`、`ge` 或 `exists`。除 `exists` 外还需 `value`。`records` 的每项包含 `id`、`context` 和 `observed_route`，`default_route` 指定默认目的地。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -150,7 +150,7 @@ routerulewitness [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-结果只覆盖提供的案例。
+只回放提供的记录，不执行表达式，也无法推断全局可达性。字段缺失时所有比较都失败，`ne` 也不例外。`exists` 只检查字段是否存在。大小比较不接受布尔值。
 
 ## 开发验证
 
